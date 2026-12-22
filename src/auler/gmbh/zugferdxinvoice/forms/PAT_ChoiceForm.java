@@ -43,6 +43,7 @@ import org.adempiere.webui.component.Row;
 import org.adempiere.webui.component.Rows;
 import org.adempiere.webui.component.Textbox;
 import org.adempiere.webui.component.Window;
+import org.adempiere.webui.component.ZkCssHelper;
 import org.adempiere.webui.event.ValueChangeEvent;
 import org.adempiere.webui.event.ValueChangeListener;
 import org.adempiere.webui.event.WTableModelEvent;
@@ -66,8 +67,8 @@ import org.compiere.util.Msg;
 import org.zkoss.zk.ui.event.Event;
 import org.zkoss.zk.ui.event.EventListener;
 import org.zkoss.zk.ui.event.Events;
+import org.zkoss.zul.Div;
 import org.zkoss.zul.Messagebox;
-import org.zkoss.zul.Vbox;
 
 import auler.gmbh.zugferdxinvoice.process.ZugFerdGenerator;
 import auler.gmbh.zugferdxinvoice.utils.FileHelper;
@@ -125,12 +126,12 @@ WTableModelListener, ValueChangeListener {
 		ZUGFeRDSelect.setBorder("normal");
 		ZUGFeRDSelect.setStyle("position:absolute");
 	
-		Vbox vb = new Vbox();
+		Div vb = new Div();
+		ZkCssHelper.appendStyle(vb, "display: flex; flex-direction: column;");
 		ZKUpdateUtil.setWidth(vb, "100%");
 		ZUGFeRDSelect.appendChild(vb);
 		ZUGFeRDSelect.setSclass("toolbar-popup-window");
 		vb.setSclass("toolbar-popup-window-cnt");
-		vb.setAlign("stretch");
 		
 		Grid grid = GridFactory.newGridLayout();
         
