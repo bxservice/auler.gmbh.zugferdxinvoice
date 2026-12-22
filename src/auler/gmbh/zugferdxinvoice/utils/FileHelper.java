@@ -36,10 +36,12 @@ import org.compiere.model.MAttachmentEntry;
 import org.compiere.model.MBPartner;
 import org.compiere.model.MInvoice;
 import org.compiere.model.MSysConfig;
+import org.compiere.model.PrintInfo;
 import org.compiere.tools.FileUtil;
 import org.compiere.util.CLogger;
 import org.compiere.util.DB;
 import org.compiere.util.Env;
+import org.compiere.util.Msg;
 import org.compiere.util.Util;
 
 public class FileHelper {
@@ -145,6 +147,31 @@ public class FileHelper {
 	}
 	
 	
+	/**
+	 * Store a file on an invoice as attachment or in the archive, as the
+	 * ZUGFERD_FILE_HANDLING system configurator says
+	 * @param invoice the invoice
+	 * @param fileName the name to store the file with
+	 * @param data the file content
+	 * @param trxName transaction
+	 */
+	public static void storeFile(MInvoice invoice, String fileName, byte[] data, String trxName) {
+		if (data == null)
+			throw new AdempiereException(Msg.getMsg(invoice.getCtx(), "PAT_EInvImp_EmptyFile", new Object[] {fileName}));
+		if (isFileForAttachment()) {
+			MAttachment attachment = MAttachment.get(invoice.getCtx(), MInvoice.Table_ID, invoice.getC_Invoice_ID(), invoice.getC_Invoice_UU(), trxName);
+			if (attachment == null)
+				attachment = new MAttachment(invoice.getCtx(), MInvoice.Table_ID, invoice.getC_Invoice_ID(), invoice.getC_Invoice_UU(), trxName);
+			attachment.addEntry(fileName, data);
+			attachment.saveEx();
+		} else {
+			PrintInfo printInfo = new PrintInfo(fileName, invoice.get_Table_ID(), invoice.get_ID(), invoice.getC_BPartner_ID());
+			MArchive archive = new MArchive(invoice.getCtx(), printInfo, trxName);
+			archive.setBinaryData(data);
+			archive.saveEx();
+		}
+	}
+
 	public static String getDefaultFileName(MInvoice invoice) {
 		return getDefaultFileName(invoice, null);
 	}
